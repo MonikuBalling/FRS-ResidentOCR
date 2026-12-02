@@ -1,5 +1,11 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
+## 📥 ダウンロード（ここをクリックするだけでOK！）
+- **ver 1.0 (最新版)**: [👉 **UmaSkillFactor_OCR.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR.exe)
+- [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
+
+---
+
 ## 🌸 このツールについて
 **`UmaSkillFactor_OCR.exe`** は、PC の裏で軽く常駐してウマ娘の画面を見守り、**殿堂入りウマ娘の所持因子・G1戦績（出走数／勝利数／出走レース）・育成完了時のファン数** を自動で読み取って、あなたの専用ページ（IP紐づけ非公開BOX）へ記録するサポートツールです。
 
