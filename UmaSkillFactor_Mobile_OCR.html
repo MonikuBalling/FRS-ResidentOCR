@@ -82,10 +82,29 @@
     const lblRes = document.getElementById("lblRes");
     let pending = null;
 
+    function playPikoon() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
     btnPick.addEventListener("click", () => inpFile.click());
     inpFile.addEventListener("change", () => {
       const f = inpFile.files && inpFile.files[0];
       if (!f) return;
+      playPikoon();
       const m = f.name.match(/(\d{4,9})/);
       const fans = m ? Number(m[1]) : 0;
       const now = new Date();
@@ -104,6 +123,7 @@
 
     btnUp.addEventListener("click", async () => {
       if (!pending) return;
+      if (!confirm("USF（UmaSkillFactor）にアップロードしますがよろしいですか？")) return;
       btnUp.disabled = true;
       lblRes.textContent = "☁️ 送信中...";
       try {
