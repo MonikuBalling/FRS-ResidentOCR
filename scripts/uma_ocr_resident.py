@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-04-r1"
+APP_VERSION = "2026-12-04-r2"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -418,7 +418,12 @@ def capture_uma_window():
 
         if not ok:
             return None
-        return Image.frombuffer("RGB", (w, h), raw, "raw", "BGRX", 0, 1)
+        im = Image.frombuffer("RGB", (w, h), raw, "raw", "BGRX", 0, 1)
+        # 真っ黒（最小化など）の場合は None を返して通常キャプチャにフォールバック
+        from PIL import ImageStat
+        if sum(ImageStat.Stat(im.resize((16, 16))).mean) < 6.0:
+            return None
+        return im
     except Exception:
         return None
 
