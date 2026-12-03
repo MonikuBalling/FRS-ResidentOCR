@@ -15,6 +15,8 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
+APP_VERSION = "2026-12-03-r1"
+RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
     "フェブラリーS", "高松宮記念", "大阪杯", "桜花賞", "皐月賞", "天皇賞(春)",
@@ -212,15 +214,56 @@ class ResidentStatusGui:
         btn_frame.pack(fill="x", padx=16, pady=(0, 12))
         self.btn_pause = tk.Button(
             btn_frame, text="⏸️ おやすみ", command=self.toggle_pause,
-            bg="#e7e5e4", fg="#292524", bd=0, padx=12, pady=5, font=("Yu Gothic UI", 9, "bold")
+            bg="#e7e5e4", fg="#292524", bd=0, padx=10, pady=5, font=("Yu Gothic UI", 9, "bold")
         )
         self.btn_pause.pack(side="left")
+        self.btn_update = tk.Button(
+            btn_frame, text="🔄 更新確認", command=self.check_update_async,
+            bg="#dbeafe", fg="#1e40af", bd=0, padx=10, pady=5, font=("Yu Gothic UI", 9, "bold")
+        )
+        self.btn_update.pack(side="left", padx=6)
         tk.Button(
             btn_frame, text="おわる", command=self.stop,
-            bg="#fca5a5", fg="#7f1d1d", bd=0, padx=12, pady=5, font=("Yu Gothic UI", 9, "bold")
+            bg="#fca5a5", fg="#7f1d1d", bd=0, padx=10, pady=5, font=("Yu Gothic UI", 9, "bold")
         ).pack(side="right")
 
         self.root.protocol("WM_DELETE_WINDOW", self.stop)
+
+    def check_update_async(self):
+        import threading
+        def _run():
+            try:
+                self.set_status("🔄 最新版を確認しています...", 40)
+                req = urllib.request.Request(RELEASE_API, headers={"User-Agent": "FRS-ResidentOCR"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                assets = data.get("assets") or []
+                exe_asset = next((a for a in assets if a.get("name", "").endswith(".exe")), None)
+                if not exe_asset:
+                    self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ℹ️ 最新版はすでに適用済みです")
+                    self.set_status("👀 画面を見守っています...", 15)
+                    return
+                dl_url = exe_asset.get("browser_download_url")
+                if getattr(sys, "frozen", False) and dl_url:
+                    from tkinter import messagebox
+                    if messagebox.askyesno("アップデート確認", "新しいバージョンが見つかりました！\n自動でダウンロードして更新・再起動しますか？"):
+                        self.set_status("⬇️ 最新版をダウンロード中...", 75)
+                        cur_exe = sys.executable
+                        new_exe = cur_exe + ".new"
+                        urllib.request.urlretrieve(dl_url, new_exe)
+                        bat_path = os.path.join(os.path.dirname(cur_exe), "_frs_update.bat")
+                        with open(bat_path, "w", encoding="utf-8") as bf:
+                            bf.write(f'@echo off\r\ntimeout /t 2 /nobreak > nul\r\nmove /y "{new_exe}" "{cur_exe}"\r\nstart "" "{cur_exe}"\r\ndel "%~f0"\r\n')
+                        import subprocess
+                        subprocess.Popen(["cmd", "/c", bat_path], creationflags=0x08000000)
+                        self.stop()
+                else:
+                    self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ 最新版を確認しました ({data.get('published_at', '')[:10]})")
+                    self.set_status("👀 画面を見守っています...", 15)
+            except Exception as ex:
+                self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 更新確認エラー: {ex}")
+                self.set_status("👀 画面を見守っています...", 15)
+        threading.Thread(target=_run, daemon=True).start()
 
     def toggle_pause(self):
         self.paused = not self.paused
