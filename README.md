@@ -1,8 +1,23 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
 ## 📥 ダウンロード（ここをクリックするだけでOK！）
-- **ver 1.0 (最新版)**: [👉 **UmaSkillFactor_OCR.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR.exe)
+- **最新版 (`v2026-12-03-r1`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r1.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r1.exe)
 - [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
+
+---
+
+## 📝 バージョンごとの開発推移・更新履歴 (Changelog)
+
+### `v2026-12-03-r1`（最新）
+- **🎨 虹蹄鉄アイコンに刷新**: ウィンドウおよびタスクバーアイコンをゲーム風の虹蹄鉄アイコンに変更
+- **🔄 アプリ内バージョンアップ機能**: 「🔄 更新確認」ボタンから、GitHub を開かずにワンクリックで最新版へ自動更新＆自動再起動に対応
+- **⏰ 1時間おきの自動更新チェック**: 1時間ごとに自動で新バージョンを確認し、見つかった場合は確認ポップアップ後に自動更新＆自動再起動を実行
+- **🪟 ウィンドウサイズ調整**: 下部の操作ボタン（「おやすみ」「更新確認」「おわる」）が見切れないようレイアウトを最適化
+
+### `v1.0`（初期リリース）
+- **🔍 軽量・常駐型 OCR 監視**: 画面に変化があった時だけ文字認識を行う省エネ監視を搭載
+- **📊 自動記録**: 殿堂入りウマ娘の所持因子・G1戦績・ファン数を自動でサイト（IP紐づけ非公開BOX）へ送信
+- **🗑️ 移籍時の自動削除**: ゲーム内の移籍完了画面を検知してサイト側のデータも自動削除
 
 ---
 
