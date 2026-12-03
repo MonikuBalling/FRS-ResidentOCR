@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-04-r2"
+APP_VERSION = "2026-12-04-r3"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -68,7 +68,25 @@ def parse_ocr_payload(text: str, fav_icon: str = ""):
     # 因子抽出
     factors = re.findall(r"([^\s\n]+?[★☆][1-3])", norm)
 
-    if fans <= 0 and not g1_races and not factors:
+    # 5ステータス抽出（スピード/スタミナ/パワー/根性/賢さ）
+    stats = {}
+    for k in ["スピード", "スタミナ", "パワー", "根性", "賢さ"]:
+        sm = re.search(rf"{k}\s*[:：]?\s*(\d{{3,4}})", norm)
+        if sm:
+            stats[k] = int(sm.group(1))
+
+    # 評価点抽出
+    eval_m = re.search(r"評価点\s*[:：]?\s*(\d{1,3}(?:,\d{3})+|\d{4,6})", norm)
+    eval_pt = int(eval_m.group(1).replace(",", "")) if eval_m else 0
+
+    # 馬場・距離・脚質適性抽出
+    apts = {}
+    for k in ["芝", "ダート", "短距離", "マイル", "中距離", "長距離", "逃げ", "先行", "差し", "追込"]:
+        am = re.search(rf"{k}\s*([SABCDEFG])(?:\b|\s|$)", norm)
+        if am:
+            apts[k] = am.group(1)
+
+    if fans <= 0 and not g1_races and not factors and not stats:
         return None
 
     ym = datetime.now().strftime("%Y-%m")
@@ -78,6 +96,9 @@ def parse_ocr_payload(text: str, fav_icon: str = ""):
             "id": f"res_{int(time.time())}",
             "dateStr": ymd,
             "favIcon": fav_icon,
+            "evalPt": eval_pt,
+            "stats": stats,
+            "apts": apts,
             "fans": fans,
             "g1Runs": runs_cnt,
             "g1Wins": wins_cnt,
