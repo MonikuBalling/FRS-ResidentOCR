@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r11"
+APP_VERSION = "2026-12-03-r12"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -27,7 +27,31 @@ G1_RACES = [
 ]
 
 
-def parse_ocr_payload(text: str):
+def detect_fav_icon(pil_img):
+    """殿堂入り詳細画面の右上にあるお気に入り（保存）アイコンの色特徴からマークを推定"""
+    try:
+        w, h = pil_img.size
+        # 画面右上のアイコン領域をサンプリング
+        crop = pil_img.crop((int(w * 0.78), int(h * 0.08), int(w * 0.94), int(h * 0.22))).resize((16, 16))
+        px = list(crop.getdata())
+        r_avg = sum(p[0] for p in px) / len(px)
+        g_avg = sum(p[1] for p in px) / len(px)
+        b_avg = sum(p[2] for p in px) / len(px)
+        # 彩度が高い色があればマークありと判定
+        if r_avg > g_avg + 35 and r_avg > b_avg + 35:
+            return "❤️" if g_avg < 120 else "🥕"
+        if g_avg > r_avg + 20 and g_avg > b_avg + 20:
+            return "🍀"
+        if r_avg > 180 and g_avg > 150 and b_avg < 130:
+            return "⭐"
+        if b_avg > r_avg + 25:
+            return "💎"
+        return ""
+    except Exception:
+        return ""
+
+
+def parse_ocr_payload(text: str, fav_icon: str = ""):
     if not text or not text.strip():
         return None
     norm = text.replace("\u3000", " ")
@@ -53,6 +77,7 @@ def parse_ocr_payload(text: str):
         "hallRecord": {
             "id": f"res_{int(time.time())}",
             "dateStr": ymd,
+            "favIcon": fav_icon,
             "fans": fans,
             "g1Runs": runs_cnt,
             "g1Wins": wins_cnt,
