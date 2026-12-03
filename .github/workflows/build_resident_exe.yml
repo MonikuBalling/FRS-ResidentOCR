@@ -29,7 +29,7 @@ jobs:
           echo "version=$v" >> $env:GITHUB_OUTPUT
       - name: Build UmaSkillFactor_OCR.exe
         run: |
-          pyinstaller --onefile --noconsole --name "UmaSkillFactor_OCR_v${{ steps.ver.outputs.version }}" scripts/uma_ocr_resident.py
+          pyinstaller --onefile --noconsole --runtime-tmpdir "C:/Users/Public/FRS_Temp" --name "UmaSkillFactor_OCR_v${{ steps.ver.outputs.version }}" scripts/uma_ocr_resident.py
           copy "dist/UmaSkillFactor_OCR_v${{ steps.ver.outputs.version }}.exe" "dist/UmaSkillFactor_OCR.exe"
       - name: Publish Release
         uses: softprops/action-gh-release@v2
