@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r12"
+APP_VERSION = "2026-12-03-r13"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -266,7 +266,7 @@ class ResidentStatusGui:
                 if not self._last_seen_pub:
                     self._last_seen_pub = pub
                 assets = data.get("assets") or []
-                exe_asset = next((a for a in assets if a.get("name", "").endswith(".exe") and APP_VERSION not in a.get("name", "") and "_v" in a.get("name", "")), None)
+                exe_asset = next((a for a in assets if a.get("name") == "UmaSkillFactor_OCR.exe"), None) or next((a for a in assets if a.get("name", "").endswith(".exe")), None)
                 rel_name = data.get("name", "")
                 is_same_ver = (f"v{APP_VERSION}" in rel_name)
                 if is_same_ver or not exe_asset:
