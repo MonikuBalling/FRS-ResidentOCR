@@ -40,6 +40,7 @@ jobs:
           files: |
             dist/UmaSkillFactor_OCR_v${{ steps.ver.outputs.version }}.exe
             dist/UmaSkillFactor_OCR.exe
+            UmaSkillFactor_Mobile_OCR.html
           overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

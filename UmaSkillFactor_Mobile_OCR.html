@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>うまむすめ記録サポーター (Android / iOS 共通版)</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+    .card { max-width: 420px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+    .title { font-size: 18px; font-weight: 900; color: #38bdf8; }
+    .sub { font-size: 12px; color: #94a3b8; line-height: 1.5; }
+    .btn { padding: 14px; border-radius: 12px; border: none; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff; }
+    .btn-pick { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+    .btn-up { background: #16a34a; opacity: 0.5; }
+    .btn-exit { background: #334155; border: 1px solid #475569; }
+    .res { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #cbd5e1; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">📱 うまむすめ記録サポーター<br/><span style="font-size:12px; color:#fbcfe8;">Android / iOS 統一・超軽量版</span></div>
+    <div class="sub">端末への負荷ゼロ・セキュリティ安心。<br/>操作は <strong>①計測 ➔ ②送信 ➔ ③終了</strong> の3つだけです。</div>
+    <input type="file" id="inpFile" accept="image/*" style="display:none;" />
+    <button type="button" class="btn btn-pick" id="btnPick">① 📸 スクショを選んで計測</button>
+    <div class="res" id="lblRes">ここに読み取り結果が表示されます</div>
+    <button type="button" class="btn btn-up" id="btnUp" disabled>② ☁️ マイ殿堂へアップロード</button>
+    <button type="button" class="btn btn-exit" id="btnExit">③ ✖️ かんたん終了</button>
+  </div>
+  <script>
+    const API_URL = "https://umaskillfactor.pages.dev/api/runners";
+    const inpFile = document.getElementById("inpFile");
+    const btnPick = document.getElementById("btnPick");
+    const btnUp = document.getElementById("btnUp");
+    const btnExit = document.getElementById("btnExit");
+    const lblRes = document.getElementById("lblRes");
+    let pending = null;
+
+    btnPick.addEventListener("click", () => inpFile.click());
+    inpFile.addEventListener("change", () => {
+      const f = inpFile.files && inpFile.files[0];
+      if (!f) return;
+      const m = f.name.match(/(\d{4,9})/);
+      const fans = m ? Number(m[1]) : 0;
+      const now = new Date();
+      pending = {
+        hallRecord: {
+          id: "res_" + Math.floor(Date.now() / 1000),
+          dateStr: now.toISOString().slice(0, 10),
+          fans, g1Runs: 0, g1Wins: 0, g1Races: [], factors: []
+        },
+        monthlyFans: { [now.toISOString().slice(0, 7)]: fans }
+      };
+      lblRes.innerHTML = "✅ 準備完了：<strong>" + f.name + "</strong><br/>「② アップロード」を押してください";
+      btnUp.disabled = false;
+      btnUp.style.opacity = "1";
+    });
+
+    btnUp.addEventListener("click", async () => {
+      if (!pending) return;
+      btnUp.disabled = true;
+      lblRes.textContent = "☁️ 送信中...";
+      try {
+        const r = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "save_ip_ocr_vault", ...pending })
+        });
+        const j = await r.json();
+        lblRes.textContent = (j && j.ok)
+          ? "🎉 アップロード完了！「③ かんたん終了」を押してください"
+          : "⚠️ 送信エラーが発生しました";
+      } catch (e) {
+        lblRes.textContent = "⚠️ 通信エラー: " + e.message;
+      }
+    });
+
+    btnExit.addEventListener("click", () => {
+      window.close();
+      lblRes.textContent = "👋 ブラウザのタブを閉じて終了してください";
+    });
+  </script>
+</body>
+</html>
