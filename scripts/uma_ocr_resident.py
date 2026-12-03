@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r10"
+APP_VERSION = "2026-12-03-r11"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
