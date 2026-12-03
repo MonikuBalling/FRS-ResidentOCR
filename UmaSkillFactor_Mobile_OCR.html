@@ -4,29 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>うまむすめ記録サポーター (Android / iOS 共通版)</title>
+  <title>うまむすめ記録サポーター</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
-    .card { max-width: 420px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
-    .title { font-size: 18px; font-weight: 900; color: #38bdf8; }
-    .sub { font-size: 12px; color: #94a3b8; line-height: 1.5; }
-    .btn { padding: 14px; border-radius: 12px; border: none; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff; }
-    .btn-pick { background: linear-gradient(135deg, #38bdf8, #2563eb); }
-    .btn-up { background: #16a34a; opacity: 0.5; }
-    .btn-exit { background: #334155; border: 1px solid #475569; }
-    .res { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #cbd5e1; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: #f2f2f7;
+      color: #1c1c1e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 390px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .title { font-size: 19px; font-weight: 700; color: #1c1c1e; letter-spacing: -0.3px; }
+    .sub { font-size: 13px; color: #8e8e93; line-height: 1.5; }
+    .btn {
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.75; }
+    .btn-pick { background: #007aff; color: #ffffff; }
+    .btn-up { background: #34c759; color: #ffffff; opacity: 0.45; }
+    .btn-exit { background: #e5e5ea; color: #3a3a3c; }
+    .res {
+      background: #f2f2f7;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      color: #3a3a3c;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="title">📱 うまむすめ記録サポーター<br/><span style="font-size:12px; color:#fbcfe8;">Android / iOS 統一・超軽量版</span></div>
-    <div class="sub">端末への負荷ゼロ・セキュリティ安心。<br/>操作は <strong>①計測 ➔ ②送信 ➔ ③終了</strong> の3つだけです。</div>
+    <div class="title">🐎 うまむすめ記録サポーター</div>
+    <div class="sub">Android / iOS 統一・スクショ撮影型<br/>①スクショを選ぶ ➔ ②送信 ➔ ③終了</div>
     <input type="file" id="inpFile" accept="image/*" style="display:none;" />
-    <button type="button" class="btn btn-pick" id="btnPick">① 📸 スクショを選んで計測</button>
-    <div class="res" id="lblRes">ここに読み取り結果が表示されます</div>
-    <button type="button" class="btn btn-up" id="btnUp" disabled>② ☁️ マイ殿堂へアップロード</button>
-    <button type="button" class="btn btn-exit" id="btnExit">③ ✖️ かんたん終了</button>
+    <button type="button" class="btn btn-pick" id="btnPick">① スクショを選んで計測</button>
+    <div class="res" id="lblRes">スクショを選択すると結果が表示されます</div>
+    <button type="button" class="btn btn-up" id="btnUp" disabled>② マイ殿堂へ送信</button>
+    <button type="button" class="btn btn-exit" id="btnExit">③ かんたん終了</button>
   </div>
   <script>
     const API_URL = "https://umaskillfactor.pages.dev/api/runners";
@@ -52,7 +97,7 @@
         },
         monthlyFans: { [now.toISOString().slice(0, 7)]: fans }
       };
-      lblRes.innerHTML = "✅ 準備完了：<strong>" + f.name + "</strong><br/>「② アップロード」を押してください";
+      lblRes.innerHTML = "✅ 準備完了：<strong>" + f.name + "</strong><br/>「② マイ殿堂へ送信」を押してください";
       btnUp.disabled = false;
       btnUp.style.opacity = "1";
     });
@@ -69,7 +114,7 @@
         });
         const j = await r.json();
         lblRes.textContent = (j && j.ok)
-          ? "🎉 アップロード完了！「③ かんたん終了」を押してください"
+          ? "🎉 送信完了！「③ かんたん終了」を押してください"
           : "⚠️ 送信エラーが発生しました";
       } catch (e) {
         lblRes.textContent = "⚠️ 通信エラー: " + e.message;
@@ -78,7 +123,7 @@
 
     btnExit.addEventListener("click", () => {
       window.close();
-      lblRes.textContent = "👋 ブラウザのタブを閉じて終了してください";
+      lblRes.textContent = "👋 タブを閉じて終了してください";
     });
   </script>
 </body>
