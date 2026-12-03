@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r1"
+APP_VERSION = "2026-12-03-r2"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -140,20 +140,44 @@ def upload_to_site(parsed):
 
 
 def create_rainbow_horseshoe_icon():
-    """ゲーム内の『虹蹄鉄』風のカラフルな常駐アイコン画像を生成"""
-    from PIL import Image, ImageDraw
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    # 背景丸（深い紺＋虹縁）
-    draw.ellipse((2, 2, 62, 62), fill=(15, 23, 42, 255), outline=(244, 114, 182, 255), width=3)
-    # 虹色の蹄鉄（グラデーション風に3層重ね）
-    draw.arc((12, 12, 52, 52), start=140, end=40, fill=(56, 189, 248, 255), width=9)
-    draw.arc((14, 14, 50, 50), start=150, end=30, fill=(244, 114, 182, 255), width=6)
-    draw.arc((16, 16, 48, 48), start=165, end=15, fill=(250, 204, 21, 255), width=3)
-    # キラキラ釘穴
-    for px, py in [(18, 30), (46, 30), (23, 19), (41, 19)]:
-        draw.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(255, 255, 255, 255))
-    return img
+    """ゲーム内の『虹蹄鉄』風のクッキリしたドット絵アイコン画像を生成（背景透過）"""
+    from PIL import Image
+    # 16x16 ドット絵パターン (.:透過, G:金縁, W:釘穴/ハイライト, 1-6:虹グラデ)
+    grid = [
+        "................",
+        "..GGG......GGG..",
+        ".G111G....G666G.",
+        ".G1W1G....G6W6G.",
+        ".G222G....G555G.",
+        ".G2W2G....G5W5G.",
+        ".G333G....G444G.",
+        ".G333G....G444G.",
+        "..G44G....G33G..",
+        "..G4W4G..G3W3G..",
+        "...G55GGGG22G...",
+        "...G55666622G...",
+        "....GG6666GG....",
+        "......GGGG......",
+        "................",
+        "................",
+    ]
+    palette = {
+        ".": (0, 0, 0, 0),
+        "G": (234, 179, 8, 255),     # ゴールド縁取り
+        "W": (255, 255, 255, 255),   # 釘穴・キラキラ
+        "1": (244, 63, 94, 255),     # ローズピンク
+        "2": (249, 115, 22, 255),    # オレンジ
+        "3": (250, 204, 21, 255),    # イエロー
+        "4": (34, 197, 94, 255),     # グリーン
+        "5": (56, 189, 248, 255),    # シアン
+        "6": (168, 85, 247, 255),    # パープル
+    }
+    small = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = small.load()
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            px[x, y] = palette.get(ch, (0, 0, 0, 0))
+    return small.resize((64, 64), Image.Resampling.NEAREST)
 
 
 def start_tray_icon_if_available():

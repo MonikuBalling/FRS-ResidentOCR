@@ -1,14 +1,17 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
 ## 📥 ダウンロード（ここをクリックするだけでOK！）
-- **最新版 (`v2026-12-03-r1`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r1.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r1.exe)
+- **最新版 (`v2026-12-03-r2`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r2.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r2.exe)
 - [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
 
 ---
 
 ## 📝 バージョンごとの開発推移・更新履歴 (Changelog)
 
-### `v2026-12-03-r1`（最新）
+### `v2026-12-03-r2`（最新）
+- **🎨 ドット絵の虹蹄鉄アイコンに刷新**: 背景を透過したクッキリしたドット絵（ピクセルアート）の虹蹄鉄アイコンに変更し、小さなウィンドウやタスクバーでも一目で分かるように改善
+
+### `v2026-12-03-r1`
 - **🎨 虹蹄鉄アイコンに刷新**: ウィンドウおよびタスクバーアイコンをゲーム風の虹蹄鉄アイコンに変更
 - **🔄 アプリ内バージョンアップ機能**: 「🔄 更新確認」ボタンから、GitHub を開かずにワンクリックで最新版へ自動更新＆自動再起動に対応
 - **⏰ 1時間おきの自動更新チェック**: 1時間ごとに自動で新バージョンを確認し、見つかった場合は確認ポップアップ後に自動更新＆自動再起動を実行
