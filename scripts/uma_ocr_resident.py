@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r7"
+APP_VERSION = "2026-12-03-r8"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -167,7 +167,7 @@ class ResidentStatusGui:
         from tkinter import ttk
         self.tk = tk
         self.root = tk.Tk()
-        self.root.title("うまむすめ記録サポーター")
+        self.root.title(f"うまむすめ記録サポーター v{APP_VERSION}")
         self.root.geometry("360x240")
         self.root.configure(bg="#fffbf5")
         self.root.resizable(False, False)
