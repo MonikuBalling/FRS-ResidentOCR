@@ -228,20 +228,34 @@ class ResidentStatusGui:
         ).pack(side="right")
 
         self.root.protocol("WM_DELETE_WINDOW", self.stop)
+        self._last_seen_pub = ""
+        self.root.after(3600 * 1000, self._hourly_update_tick)
 
-    def check_update_async(self):
+    def _hourly_update_tick(self):
+        if self.stopped:
+            return
+        self.check_update_async(silent_if_latest=True)
+        self.root.after(3600 * 1000, self._hourly_update_tick)
+
+    def check_update_async(self, silent_if_latest=False):
         import threading
         def _run():
             try:
-                self.set_status("🔄 最新版を確認しています...", 40)
+                if not silent_if_latest:
+                    self.set_status("🔄 最新版を確認しています...", 40)
                 req = urllib.request.Request(RELEASE_API, headers={"User-Agent": "FRS-ResidentOCR"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     data = json.loads(r.read().decode("utf-8"))
+                pub = data.get("published_at", "")
+                if not self._last_seen_pub:
+                    self._last_seen_pub = pub
                 assets = data.get("assets") or []
                 exe_asset = next((a for a in assets if a.get("name", "").endswith(".exe")), None)
-                if not exe_asset:
-                    self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ℹ️ 最新版はすでに適用済みです")
-                    self.set_status("👀 画面を見守っています...", 15)
+                has_new = bool(exe_asset and pub and pub != self._last_seen_pub) or (not silent_if_latest and bool(exe_asset))
+                if not has_new:
+                    if not silent_if_latest:
+                        self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ℹ️ 最新版はすでに適用済みです")
+                        self.set_status("👀 画面を見守っています...", 15)
                     return
                 dl_url = exe_asset.get("browser_download_url")
                 if getattr(sys, "frozen", False) and dl_url:
@@ -258,11 +272,13 @@ class ResidentStatusGui:
                         subprocess.Popen(["cmd", "/c", bat_path], creationflags=0x08000000)
                         self.stop()
                 else:
-                    self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ 最新版を確認しました ({data.get('published_at', '')[:10]})")
-                    self.set_status("👀 画面を見守っています...", 15)
+                    if not silent_if_latest:
+                        self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ 最新版を確認しました ({pub[:10]})")
+                        self.set_status("👀 画面を見守っています...", 15)
             except Exception as ex:
-                self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 更新確認エラー: {ex}")
-                self.set_status("👀 画面を見守っています...", 15)
+                if not silent_if_latest:
+                    self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 更新確認エラー: {ex}")
+                    self.set_status("👀 画面を見守っています...", 15)
         threading.Thread(target=_run, daemon=True).start()
 
     def toggle_pause(self):
