@@ -1,4 +1,4 @@
-﻿name: Build Windows Resident OCR EXE
+name: Build Windows Resident OCR EXE
 
 on:
   push:
