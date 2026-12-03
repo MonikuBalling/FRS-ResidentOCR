@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r13"
+APP_VERSION = "2026-12-04-r1"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -514,9 +514,18 @@ def main():
                         if gui:
                             gui.set_status("📡 画面を待機・監視中...", 15)
                 except Exception as ex:
-                    print(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 待機中: {ex}")
+                    msg = str(ex)
+                    if "No space left on device" in msg or "Errno 28" in msg:
+                        msg_ja = "PCの空き容量がいっぱいです（ゴミ箱や不要ファイルを整理してください）"
+                    elif "timed out" in msg:
+                        msg_ja = "読み取りがタイムアウトしました（少し待って再試行します）"
+                    elif "Permission" in msg or "Errno 13" in msg:
+                        msg_ja = "フォルダへのアクセス許可がありません"
+                    else:
+                        msg_ja = f"一時的なエラー ({msg[:60]})"
+                    print(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 待機中: {msg_ja}")
                     if gui:
-                        gui.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 待機中: {ex}")
+                        gui.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ 待機中: {msg_ja}")
                 time.sleep(POLL_SEC)
 
     t = threading.Thread(target=worker_loop, daemon=True)
