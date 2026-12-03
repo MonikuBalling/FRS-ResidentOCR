@@ -2,9 +2,7 @@ name: Build Windows Resident OCR EXE
 
 on:
   push:
-    paths:
-      - "scripts/uma_ocr_resident.py"
-      - ".github/workflows/build_resident_exe.yml"
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -14,31 +12,24 @@ jobs:
   build-exe:
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller mss pillow pystray
-
       - name: Build UmaSkillFactor_OCR.exe
         run: |
           pyinstaller --onefile --noconsole --name UmaSkillFactor_OCR scripts/uma_ocr_resident.py
-
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: resident-ocr-latest
-          name: "UmaSkillFactor 蟶ｸ鬧唇CR繧ｵ繝昴・繧ｿ繝ｼ (Windows迚・"
-          body: |
-            Windows 縺ｧ繝繝悶Ν繧ｯ繝ｪ繝・け縺吶ｋ縺縺代〒蜍輔￥霆ｽ驥上・蟶ｸ鬧仙梛 OCR 繝・・繝ｫ縺ｧ縺吶・            窶ｻ蛟倶ｺｺ髢狗匱縺ｮ譛ｪ鄂ｲ蜷阪い繝励Μ縺ｮ縺溘ａ Windows 縺ｮ菫晁ｭｷ逕ｻ髱｢縺悟・繧九％縺ｨ縺後≠繧翫∪縺吶′縲√瑚ｩｳ邏ｰ諠・ｱ縲坂・縲悟ｮ溯｡後阪〒螳牙・縺ｫ襍ｷ蜍輔〒縺阪∪縺吶・          files: dist/UmaSkillFactor_OCR.exe
+          name: "UmaSkillFactor Resident OCR (Windows)"
+          body: "UmaSkillFactor_OCR.exe (Windows)"
+          files: dist/UmaSkillFactor_OCR.exe
           overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
