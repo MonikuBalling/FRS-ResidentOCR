@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r6"
+APP_VERSION = "2026-12-03-r7"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -276,7 +276,8 @@ class ResidentStatusGui:
                                 f'del "%~f0"\r\n'
                             )
                         import subprocess
-                        subprocess.Popen(["cmd", "/c", bat_path], creationflags=0x08000000)
+                        clean_env = {k: v for k, v in os.environ.items() if not k.startswith("_MEI")}
+                        subprocess.Popen(["cmd", "/c", bat_path], env=clean_env, creationflags=0x08000000)
                         self.stop()
                 else:
                     if not silent_if_latest:
