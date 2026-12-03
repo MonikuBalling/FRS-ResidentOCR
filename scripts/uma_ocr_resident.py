@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r8"
+APP_VERSION = "2026-12-03-r9"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -241,11 +241,12 @@ class ResidentStatusGui:
                 if not self._last_seen_pub:
                     self._last_seen_pub = pub
                 assets = data.get("assets") or []
-                exe_asset = next((a for a in assets if a.get("name", "").endswith(".exe")), None)
-                has_new = bool(exe_asset and pub and pub != self._last_seen_pub) or (not silent_if_latest and bool(exe_asset))
-                if not has_new:
+                exe_asset = next((a for a in assets if a.get("name", "").endswith(".exe") and APP_VERSION not in a.get("name", "") and "_v" in a.get("name", "")), None)
+                rel_name = data.get("name", "")
+                is_same_ver = (f"v{APP_VERSION}" in rel_name)
+                if is_same_ver or not exe_asset:
                     if not silent_if_latest:
-                        self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ℹ️ 最新版はすでに適用済みです")
+                        self.add_log(f"[{datetime.now().strftime('%H:%M:%S')}] ℹ️ 最新版 (v{APP_VERSION}) はすでに適用済みです")
                         self.set_status("👀 画面を見守っています...", 15)
                     return
                 dl_url = exe_asset.get("browser_download_url")
