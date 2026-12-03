@@ -1,14 +1,20 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
 ## 📥 ダウンロード（ここをクリックするだけでOK！）
-- **最新版 (`v2026-12-03-r3`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r3.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r3.exe)
+- **💻 Windows 版 (`v2026-12-03-r11` 最新)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r11.exe をダウンロード**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r11.exe)
+- **📱 スマホ版 (Android / iOS 統一)**: [👉 **UmaSkillFactor_Mobile_OCR.html を開く／保存**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_Mobile_OCR.html)
 - [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
 
 ---
 
 ## 📝 バージョンごとの開発推移・更新履歴 (Changelog)
 
-### `v2026-12-03-r3`（最新）
+### `v2026-12-03-r11`（最新）
+- **🎨 虹蹄鉄イラストアイコン統一**: `.exe` ファイル自体・ウィンドウ・タスクバー・スマホホーム画面のアイコンをすべて虹蹄鉄イラストに統一
+- **📱 スマホ統一版（Android / iOS）追加**: iOS風の3ステップ画面、ぴこーん♪効果音、初回同意＆2回目以降自動送信チェックを実装
+- **🛡️ 起動エラー対策・更新ループ修正**: 安全な一時フォルダ（`C:\Users\Public\FRS_Temp`）使用＆バージョン比較による無限ループ防止
+
+### `v2026-12-03-r3`
 - **🪟 ウマ娘が裏に隠れていても監視対応**: ウマ娘のウィンドウが他のアプリの裏に隠れて（非表示になって）いても、そのまま裏で自動読み取り・計測を継続できるように改善
 - **🔘 ボタン表記を分かりやすく改善**: 「おやすみ／おわる」を「⏸️ 一時停止」「❌ 終了」に変更
 
