@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r3"
+APP_VERSION = "2026-12-03-r4"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -287,11 +287,27 @@ class ResidentStatusGui:
                     if messagebox.askyesno("アップデート確認", "新しいバージョンが見つかりました！\n自動でダウンロードして更新・再起動しますか？"):
                         self.set_status("⬇️ 最新版をダウンロード中...", 75)
                         cur_exe = sys.executable
-                        new_exe = cur_exe + ".new"
+                        cur_dir = os.path.dirname(cur_exe)
+                        asset_name = exe_asset.get("name") or os.path.basename(cur_exe)
+                        target_exe = os.path.join(cur_dir, asset_name)
+                        new_exe = target_exe + ".new"
                         urllib.request.urlretrieve(dl_url, new_exe)
-                        bat_path = os.path.join(os.path.dirname(cur_exe), "_frs_update.bat")
+                        bat_path = os.path.join(cur_dir, "_frs_update.bat")
                         with open(bat_path, "w", encoding="utf-8") as bf:
-                            bf.write(f'@echo off\r\ntimeout /t 2 /nobreak > nul\r\nmove /y "{new_exe}" "{cur_exe}"\r\nstart "" "{cur_exe}"\r\ndel "%~f0"\r\n')
+                            bf.write(
+                                f'@echo off\r\n'
+                                f'timeout /t 2 /nobreak > nul\r\n'
+                                f'for /L %%i in (1,1,5) do (\r\n'
+                                f'  move /y "{new_exe}" "{target_exe}" >nul 2>&1 && goto :moved\r\n'
+                                f'  timeout /t 1 /nobreak > nul\r\n'
+                                f')\r\n'
+                                f':moved\r\n'
+                                f'for %%F in ("{cur_dir}\\UmaSkillFactor_OCR*.exe") do (\r\n'
+                                f'  if /i not "%%~fF"=="{target_exe}" del /f /q "%%~fF" >nul 2>&1\r\n'
+                                f')\r\n'
+                                f'start "" "{target_exe}"\r\n'
+                                f'del "%~f0"\r\n'
+                            )
                         import subprocess
                         subprocess.Popen(["cmd", "/c", bat_path], creationflags=0x08000000)
                         self.stop()
@@ -307,7 +323,7 @@ class ResidentStatusGui:
 
     def toggle_pause(self):
         self.paused = not self.paused
-        self.btn_pause.config(text="▶️ さいかい" if self.paused else "⏸️ おやすみ")
+        self.btn_pause.config(text="▶️ 再開" if self.paused else "⏸️ 一時停止")
         self.set_status("⏸️ おやすみ中（さいかいを押すと戻ります）" if self.paused else "👀 画面を見守っています...", 0)
 
     def stop(self):
