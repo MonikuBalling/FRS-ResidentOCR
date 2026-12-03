@@ -137,17 +137,19 @@ def upload_to_site(parsed):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def create_horseshoe_tray_icon():
-    """ウマ娘と分かりやすい『金色蹄鉄＋にんじんグリーン』の常駐アイコン画像を生成"""
+def create_rainbow_horseshoe_icon():
+    """ゲーム内の『虹蹄鉄』風のカラフルな常駐アイコン画像を生成"""
     from PIL import Image, ImageDraw
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    # 背景丸（芝グリーン）
-    draw.ellipse((2, 2, 62, 62), fill=(16, 185, 129, 255), outline=(251, 191, 36, 255), width=3)
-    # 金色の蹄鉄（U字）
-    draw.arc((14, 14, 50, 52), start=140, end=40, fill=(251, 191, 36, 255), width=7)
-    # 蹄鉄の釘穴アクセント
-    for px, py in [(18, 30), (46, 30), (22, 19), (42, 19)]:
+    # 背景丸（深い紺＋虹縁）
+    draw.ellipse((2, 2, 62, 62), fill=(15, 23, 42, 255), outline=(244, 114, 182, 255), width=3)
+    # 虹色の蹄鉄（グラデーション風に3層重ね）
+    draw.arc((12, 12, 52, 52), start=140, end=40, fill=(56, 189, 248, 255), width=9)
+    draw.arc((14, 14, 50, 50), start=150, end=30, fill=(244, 114, 182, 255), width=6)
+    draw.arc((16, 16, 48, 48), start=165, end=15, fill=(250, 204, 21, 255), width=3)
+    # キラキラ釘穴
+    for px, py in [(18, 30), (46, 30), (23, 19), (41, 19)]:
         draw.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(255, 255, 255, 255))
     return img
 
@@ -156,7 +158,7 @@ def start_tray_icon_if_available():
     try:
         import pystray
         import threading
-        icon_img = create_horseshoe_tray_icon()
+        icon_img = create_rainbow_horseshoe_icon()
         icon = pystray.Icon("UmaSkillFactorOCR", icon_img, "UmaSkillFactor 常駐OCR (稼働中)")
         t = threading.Thread(target=icon.run, daemon=True)
         t.start()
@@ -172,10 +174,16 @@ class ResidentStatusGui:
         from tkinter import ttk
         self.tk = tk
         self.root = tk.Tk()
-        self.root.title("🥕 うまむすめ記録サポーター")
-        self.root.geometry("360x210")
+        self.root.title("うまむすめ記録サポーター")
+        self.root.geometry("360x240")
         self.root.configure(bg="#fffbf5")
         self.root.resizable(False, False)
+        try:
+            from PIL import ImageTk
+            self._icon_photo = ImageTk.PhotoImage(create_rainbow_horseshoe_icon())
+            self.root.iconphoto(True, self._icon_photo)
+        except Exception:
+            pass
         self.paused = False
         self.stopped = False
 
