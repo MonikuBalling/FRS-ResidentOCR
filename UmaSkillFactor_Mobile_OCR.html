@@ -70,8 +70,13 @@
     <input type="file" id="inpFile" accept="image/*" style="display:none;" />
     <button type="button" class="btn btn-pick" id="btnPick">① スクショを選んで計測</button>
     <div class="res" id="lblRes">スクショを選択すると結果が表示されます</div>
+    <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#3a3a3c; cursor:pointer;">
+      <input type="checkbox" id="chkAutoUp" />
+      <span>2回目以降は確認なしで自動アップロード</span>
+    </label>
     <button type="button" class="btn btn-up" id="btnUp" disabled>② マイ殿堂へ送信</button>
     <button type="button" class="btn btn-exit" id="btnExit">③ かんたん終了</button>
+    <div style="font-size:10.5px; color:#8e8e93; line-height:1.4;">🔒 画像は送信・保存されず、文字データのみ記録されます</div>
   </div>
   <script>
     const API_URL = "https://umaskillfactor.pages.dev/api/runners";
@@ -80,7 +85,9 @@
     const btnUp = document.getElementById("btnUp");
     const btnExit = document.getElementById("btnExit");
     const lblRes = document.getElementById("lblRes");
+    const chkAutoUp = document.getElementById("chkAutoUp");
     let pending = null;
+    let hasUploadedOnce = false;
 
     function playPikoon() {
       try {
@@ -119,11 +126,14 @@
       lblRes.innerHTML = "✅ 準備完了：<strong>" + f.name + "</strong><br/>「② マイ殿堂へ送信」を押してください";
       btnUp.disabled = false;
       btnUp.style.opacity = "1";
+      if (hasUploadedOnce && chkAutoUp && chkAutoUp.checked) {
+        doUpload(true);
+      }
     });
 
-    btnUp.addEventListener("click", async () => {
+    async function doUpload(skipConfirm) {
       if (!pending) return;
-      if (!confirm("USF（UmaSkillFactor）にアップロードしますがよろしいですか？")) return;
+      if (!skipConfirm && !confirm("USF（UmaSkillFactor）にアップロードしますがよろしいですか？")) return;
       btnUp.disabled = true;
       lblRes.textContent = "☁️ 送信中...";
       try {
@@ -133,13 +143,18 @@
           body: JSON.stringify({ action: "save_ip_ocr_vault", ...pending })
         });
         const j = await r.json();
-        lblRes.textContent = (j && j.ok)
-          ? "🎉 送信完了！「③ かんたん終了」を押してください"
-          : "⚠️ 送信エラーが発生しました";
+        if (j && j.ok) {
+          hasUploadedOnce = true;
+          lblRes.textContent = "🎉 送信完了！「③ かんたん終了」を押してください";
+        } else {
+          lblRes.textContent = "⚠️ 送信エラーが発生しました";
+        }
       } catch (e) {
         lblRes.textContent = "⚠️ 通信エラー: " + e.message;
       }
-    });
+    }
+
+    btnUp.addEventListener("click", () => doUpload(false));
 
     btnExit.addEventListener("click", () => {
       window.close();
