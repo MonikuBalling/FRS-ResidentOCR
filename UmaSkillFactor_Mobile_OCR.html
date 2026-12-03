@@ -145,7 +145,7 @@
         const j = await r.json();
         if (j && j.ok) {
           hasUploadedOnce = true;
-          lblRes.textContent = "🎉 送信完了！「③ かんたん終了」を押してください";
+          lblRes.innerHTML = '🎉 送信完了！<br/><a href="https://umaskillfactor.pages.dev/k-w5vqsv2yde6hrew6xtzz/" target="_blank" style="color:#007aff; font-weight:700; text-decoration:underline;">👉 サイト（マイ殿堂）で反映を確認する</a>';
         } else {
           lblRes.textContent = "⚠️ 送信エラーが発生しました";
         }
