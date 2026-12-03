@@ -61,6 +61,22 @@
       justify-content: center;
       line-height: 1.5;
     }
+    /* Android (Material You) スタイル自動適用 */
+    body.is-android {
+      font-family: Roboto, "Noto Sans JP", sans-serif;
+      background: #f0f4f9;
+      color: #1f1f1f;
+    }
+    body.is-android .card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 4px 20px rgba(11, 87, 208, 0.08);
+    }
+    body.is-android .btn { border-radius: 999px; font-weight: 500; }
+    body.is-android .btn-pick { background: #0b57d0; }
+    body.is-android .btn-up { background: #146c2e; }
+    body.is-android .btn-exit { background: #e1e3e1; color: #444746; }
+    body.is-android .res { background: #f8fafd; border: 1px solid #e1e3e1; border-radius: 16px; }
   </style>
 </head>
 <body>
@@ -79,6 +95,9 @@
     <div style="font-size:10.5px; color:#8e8e93; line-height:1.4;">🔒 画像は送信・保存されず、文字データのみ記録されます</div>
   </div>
   <script>
+    if (/Android/i.test(navigator.userAgent)) {
+      document.body.classList.add("is-android");
+    }
     const API_URL = "https://umaskillfactor.pages.dev/api/runners";
     const inpFile = document.getElementById("inpFile");
     const btnPick = document.getElementById("btnPick");
