@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r4"
+APP_VERSION = "2026-12-03-r5"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -459,7 +459,7 @@ def main():
         last_sig = ""
         prev_thumb = None
         sent_count = 0
-        tmp_png = os.path.join(tempfile.gettempdir(), "uma_ocr_cap.png")
+        tmp_png = os.path.join(os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else tempfile.gettempdir(), "_uma_ocr_cap.png")
         with mss.mss() as sct:
             monitor = sct.monitors[1]
             while not (gui and gui.stopped):
