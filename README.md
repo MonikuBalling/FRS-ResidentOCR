@@ -1,14 +1,18 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
 ## 📥 ダウンロード（ここをクリックするだけでOK！）
-- **最新版 (`v2026-12-03-r2`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r2.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r2.exe)
+- **最新版 (`v2026-12-03-r3`)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r3.exe をダウンロード（Windows版）**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r3.exe)
 - [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
 
 ---
 
 ## 📝 バージョンごとの開発推移・更新履歴 (Changelog)
 
-### `v2026-12-03-r2`（最新）
+### `v2026-12-03-r3`（最新）
+- **🪟 ウマ娘が裏に隠れていても監視対応**: ウマ娘のウィンドウが他のアプリの裏に隠れて（非表示になって）いても、そのまま裏で自動読み取り・計測を継続できるように改善
+- **🔘 ボタン表記を分かりやすく改善**: 「おやすみ／おわる」を「⏸️ 一時停止」「❌ 終了」に変更
+
+### `v2026-12-03-r2`
 - **🎨 ドット絵の虹蹄鉄アイコンに刷新**: 背景を透過したクッキリしたドット絵（ピクセルアート）の虹蹄鉄アイコンに変更し、小さなウィンドウやタスクバーでも一目で分かるように改善
 
 ### `v2026-12-03-r1`

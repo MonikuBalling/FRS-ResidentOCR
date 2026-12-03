@@ -15,7 +15,7 @@ from datetime import datetime
 
 API_URL = os.environ.get("UMA_OCR_API_URL", "https://umaskillfactor.pages.dev/api/runners")
 POLL_SEC = float(os.environ.get("UMA_OCR_POLL_SEC", "2.5"))
-APP_VERSION = "2026-12-03-r2"
+APP_VERSION = "2026-12-03-r3"
 RELEASE_API = "https://api.github.com/repos/MonikuBalling/FRS-ResidentOCR/releases/latest"
 
 G1_RACES = [
@@ -237,7 +237,7 @@ class ResidentStatusGui:
         btn_frame = tk.Frame(self.root, bg="#fffbf5")
         btn_frame.pack(fill="x", padx=16, pady=(0, 12))
         self.btn_pause = tk.Button(
-            btn_frame, text="⏸️ おやすみ", command=self.toggle_pause,
+            btn_frame, text="⏸️ 一時停止", command=self.toggle_pause,
             bg="#e7e5e4", fg="#292524", bd=0, padx=10, pady=5, font=("Yu Gothic UI", 9, "bold")
         )
         self.btn_pause.pack(side="left")
@@ -247,7 +247,7 @@ class ResidentStatusGui:
         )
         self.btn_update.pack(side="left", padx=6)
         tk.Button(
-            btn_frame, text="おわる", command=self.stop,
+            btn_frame, text="❌ 終了", command=self.stop,
             bg="#fca5a5", fg="#7f1d1d", bd=0, padx=10, pady=5, font=("Yu Gothic UI", 9, "bold")
         ).pack(side="right")
 
@@ -338,6 +338,81 @@ class ResidentStatusGui:
             pass
 
 
+def capture_uma_window():
+    """ウマ娘ウィンドウを探し、裏に隠れていても直接キャプチャする（見つからなければ None）"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        from PIL import Image
+
+        user32 = ctypes.windll.user32
+        gdi32 = ctypes.windll.gdi32
+        target_hwnd = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def enum_cb(hwnd, lparam):
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length <= 0:
+                return True
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            title = buf.value.lower()
+            if "umamusume" in title or "ウマ娘" in title:
+                target_hwnd.append(hwnd)
+                return False
+            return True
+
+        user32.EnumWindows(enum_cb, 0)
+        if not target_hwnd:
+            return None
+        hwnd = target_hwnd[0]
+        rect = wintypes.RECT()
+        user32.GetClientRect(hwnd, ctypes.byref(rect))
+        w, h = rect.right - rect.left, rect.bottom - rect.top
+        if w < 100 or h < 100:
+            return None
+
+        hwnd_dc = user32.GetWindowDC(hwnd)
+        mfc_dc = gdi32.CreateCompatibleDC(hwnd_dc)
+        bmp = gdi32.CreateCompatibleBitmap(hwnd_dc, w, h)
+        old_bmp = gdi32.SelectObject(mfc_dc, bmp)
+        # PW_RENDERFULLCONTENT = 2 (裏に隠れていても描画内容を取得)
+        ok = user32.PrintWindow(hwnd, mfc_dc, 2)
+        if not ok:
+            ok = user32.PrintWindow(hwnd, mfc_dc, 0)
+
+        class BITMAPINFOHEADER(ctypes.Structure):
+            _fields_ = [
+                ("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),
+                ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD),
+                ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG), ("biYPelsPerMeter", wintypes.LONG),
+                ("biClrUsed", wintypes.DWORD), ("biClrImportant", wintypes.DWORD),
+            ]
+
+        bmi = BITMAPINFOHEADER()
+        bmi.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+        bmi.biWidth = w
+        bmi.biHeight = -h
+        bmi.biPlanes = 1
+        bmi.biBitCount = 32
+        bmi.biCompression = 0
+        raw = ctypes.create_string_buffer(w * h * 4)
+        gdi32.GetDIBits(mfc_dc, bmp, 0, h, raw, ctypes.byref(bmi), 0)
+
+        gdi32.SelectObject(mfc_dc, old_bmp)
+        gdi32.DeleteObject(bmp)
+        gdi32.DeleteDC(mfc_dc)
+        user32.ReleaseDC(hwnd, hwnd_dc)
+
+        if not ok:
+            return None
+        return Image.frombuffer("RGB", (w, h), raw, "raw", "BGRX", 0, 1)
+    except Exception:
+        return None
+
+
 def main():
     print("============================================================")
     print("  🏇 UmaSkillFactor 専用 軽量・常駐型 OCR ツール")
@@ -376,8 +451,10 @@ def main():
                     time.sleep(0.5)
                     continue
                 try:
-                    shot = sct.grab(monitor)
-                    pil_img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
+                    pil_img = capture_uma_window()
+                    if pil_img is None:
+                        shot = sct.grab(monitor)
+                        pil_img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
                     thumb = pil_img.resize((64, 36)).convert("L")
                     if prev_thumb is not None:
                         diff_img = ImageChops.difference(thumb, prev_thumb)
