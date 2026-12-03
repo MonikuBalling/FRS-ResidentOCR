@@ -1,8 +1,9 @@
 # 🏇 Factor & Race Studio (FRS) — 専用 常駐OCRサポーター
 
-## 📥 ダウンロード（ここをクリックするだけでOK！）
+## 📥 ダウンロード（お使いの端末に合わせて選んでください！）
 - **💻 Windows 版 (`v2026-12-03-r11` 最新)**: [👉 **UmaSkillFactor_OCR_v2026-12-03-r11.exe をダウンロード**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_v2026-12-03-r11.exe)
-- **📱 スマホ版 (Android / iOS 統一)**: [👉 **UmaSkillFactor_Mobile_OCR.html を開く／保存**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_Mobile_OCR.html)
+- **🍎 iOS (iPhone / iPad) 版**: [👉 **UmaSkillFactor_OCR_iOS.html を開く／保存**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_iOS.html)
+- **🤖 Android 版**: [👉 **UmaSkillFactor_OCR_Android.html を開く／保存**](https://github.com/MonikuBalling/FRS-ResidentOCR/releases/latest/download/UmaSkillFactor_OCR_Android.html)
 - [📋 全バージョン一覧（Releases）を見る](https://github.com/MonikuBalling/FRS-ResidentOCR/releases)
 
 ---

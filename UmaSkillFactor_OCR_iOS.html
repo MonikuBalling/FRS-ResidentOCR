@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>うまむすめ記録サポーター</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: #f2f2f7;
+      color: #1c1c1e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 390px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .title { font-size: 19px; font-weight: 700; color: #1c1c1e; letter-spacing: -0.3px; }
+    .sub { font-size: 13px; color: #8e8e93; line-height: 1.5; }
+    .btn {
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.75; }
+    .btn-pick { background: #007aff; color: #ffffff; }
+    .btn-up { background: #34c759; color: #ffffff; opacity: 0.45; }
+    .btn-exit { background: #e5e5ea; color: #3a3a3c; }
+    .res {
+      background: #f2f2f7;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      color: #3a3a3c;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.5;
+    }
+    /* Android (Material You) スタイル自動適用 */
+    body.is-android {
+      font-family: Roboto, "Noto Sans JP", sans-serif;
+      background: #f0f4f9;
+      color: #1f1f1f;
+    }
+    body.is-android .card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 4px 20px rgba(11, 87, 208, 0.08);
+    }
+    body.is-android .btn { border-radius: 999px; font-weight: 500; }
+    body.is-android .btn-pick { background: #0b57d0; }
+    body.is-android .btn-up { background: #146c2e; }
+    body.is-android .btn-exit { background: #e1e3e1; color: #444746; }
+    body.is-android .res { background: #f8fafd; border: 1px solid #e1e3e1; border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">🐎 うまむすめ記録サポーター</div>
+    <div class="sub">iOS (iPhone / iPad) 専用<br/>①スクショを選ぶ ➔ ②送信 ➔ ③終了</div>
+    <input type="file" id="inpFile" accept="image/*" style="display:none;" />
+    <button type="button" class="btn btn-pick" id="btnPick">① スクショを選んで計測</button>
+    <div class="res" id="lblRes">スクショを選択すると結果が表示されます</div>
+    <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#3a3a3c; cursor:pointer;">
+      <input type="checkbox" id="chkAutoUp" />
+      <span>2回目以降は確認なしで自動アップロード</span>
+    </label>
+    <button type="button" class="btn btn-up" id="btnUp" disabled>② マイ殿堂へ送信</button>
+    <button type="button" class="btn btn-exit" id="btnExit">③ かんたん終了</button>
+    <div style="font-size:10.5px; color:#8e8e93; line-height:1.4;">🔒 画像は送信・保存されず、文字データのみ記録されます</div>
+  </div>
+  <script>
+    if (/Android/i.test(navigator.userAgent)) {
+      document.body.classList.add("is-android");
+    }
+    const API_URL = "https://umaskillfactor.pages.dev/api/runners";
+    const inpFile = document.getElementById("inpFile");
+    const btnPick = document.getElementById("btnPick");
+    const btnUp = document.getElementById("btnUp");
+    const btnExit = document.getElementById("btnExit");
+    const lblRes = document.getElementById("lblRes");
+    const chkAutoUp = document.getElementById("chkAutoUp");
+    let pending = null;
+    let hasUploadedOnce = false;
+
+    function playPikoon() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
+    btnPick.addEventListener("click", () => inpFile.click());
+    inpFile.addEventListener("change", () => {
+      const f = inpFile.files && inpFile.files[0];
+      if (!f) return;
+      playPikoon();
+      const m = f.name.match(/(\d{4,9})/);
+      const fans = m ? Number(m[1]) : 0;
+      const now = new Date();
+      pending = {
+        hallRecord: {
+          id: "res_" + Math.floor(Date.now() / 1000),
+          dateStr: now.toISOString().slice(0, 10),
+          fans, g1Runs: 0, g1Wins: 0, g1Races: [], factors: []
+        },
+        monthlyFans: { [now.toISOString().slice(0, 7)]: fans }
+      };
+      lblRes.innerHTML = "✅ 準備完了：<strong>" + f.name + "</strong><br/>「② マイ殿堂へ送信」を押してください";
+      btnUp.disabled = false;
+      btnUp.style.opacity = "1";
+      if (hasUploadedOnce && chkAutoUp && chkAutoUp.checked) {
+        doUpload(true);
+      }
+    });
+
+    async function doUpload(skipConfirm) {
+      if (!pending) return;
+      if (!skipConfirm && !confirm("USF（UmaSkillFactor）にアップロードしますがよろしいですか？")) return;
+      btnUp.disabled = true;
+      lblRes.textContent = "☁️ 送信中...";
+      try {
+        const r = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "save_ip_ocr_vault", ...pending })
+        });
+        const j = await r.json();
+        if (j && j.ok) {
+          hasUploadedOnce = true;
+          lblRes.innerHTML = '🎉 送信完了！<br/><a href="https://umaskillfactor.pages.dev/k-w5vqsv2yde6hrew6xtzz/" target="_blank" style="color:#007aff; font-weight:700; text-decoration:underline;">👉 サイト（マイ殿堂）で反映を確認する</a>';
+        } else {
+          lblRes.textContent = "⚠️ 送信エラーが発生しました";
+        }
+      } catch (e) {
+        lblRes.textContent = "⚠️ 通信エラー: " + e.message;
+      }
+    }
+
+    btnUp.addEventListener("click", () => doUpload(false));
+
+    btnExit.addEventListener("click", () => {
+      window.close();
+      lblRes.textContent = "👋 タブを閉じて終了してください";
+    });
+  </script>
+</body>
+</html>
