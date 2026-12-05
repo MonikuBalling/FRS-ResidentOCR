@@ -34,7 +34,7 @@ jobs:
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: resident-ocr-latest
+          tag_name: "v${{ steps.ver.outputs.version }}"
           name: "UmaSkillFactor Resident OCR v${{ steps.ver.outputs.version }} (Windows)"
           body: "UmaSkillFactor_OCR_v${{ steps.ver.outputs.version }}.exe (Windows)"
           files: |
